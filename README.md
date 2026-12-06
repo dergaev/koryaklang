@@ -1,49 +1,17 @@
-# KoryakLang — начальная версия сайта
+# Koryak Dictionary
 
-Сайт содержит две страницы: главную (`/#home`) и словарь (`/#dictionary`). Интерфейс собран по приложенному макету Figma; разделы, которых пока нет, представлены неактивными карточками на главной, отдельные страницы-заглушки не создаются.
+A digital Koryak–Russian dictionary created to support the documentation, preservation, and study of the Koryak language.
 
-## Запуск
+## About the Project
 
-```bash
-npm install
-npm run dev
-```
+The project aims to make Koryak language materials more accessible by providing a convenient digital platform for working with lexical data.
 
-Сборка для публикации:
+The website brings together information about the project and an online dictionary, allowing users to browse Koryak vocabulary and explore Russian translations.
 
-```bash
-npm run build
-npm run preview
-```
+## Project Status
 
-## Данные словаря
+The website is under development. Its functionality and content may be expanded as new materials and resources become available.
 
-Файл данных: `public/assets/koryak-dictionary.json`.
-Сейчас он пустой (`[]`), потому что среди переданных файлов обнаружен интерфейс и поисковый движок эвенского словаря, но не корпус данных корякского словаря. Эвенские словарные статьи намеренно не подключены к корякскому сайту.
+## Acknowledgements
 
-Ожидаемая структура статьи:
-
-```json
-[
-  {
-    "headword": "корякский заголовок",
-    "glosses": ["русский перевод"],
-    "definitions": ["полная словарная статья"]
-  }
-]
-```
-
-`glosses` используется для поиска по переводу, `definitions` — для отображения статьи. Поля `glosses` можно не указывать, если переводы хранятся только в `definitions`.
-
-## Поиск в этой версии
-
-- По заголовку: поиск подстроки, точное совпадение и совпадение по началу слова получают более высокий приоритет.
-- По русскому переводу: диакритические знаки, включая знак ударения, удаляются до поиска; `ё` приравнивается к `е`.
-- Регулярное выражение: применяется к корякским заголовкам.
-- Семантический поиск не реализован.
-
-Корякские фонологические, орфографические и диалектные соответствия пока не добавлены: их нельзя безопасно переносить из эвенского поискового алгоритма без подтверждения правил.
-
-## Главное фото на главной странице
-
-Поместите изображение в `public/assets/` и назовите его `photo_main_page.jpg`. Если у изображения другое расширение (например, `.png`), измените расширение в пути к файлу в `src/App.tsx`. Изображение отображается целиком, без обрезки; на мобильных устройствах оно подстраивается по ширине.
+The project is part of an initiative to develop digital resources for Koryak language documentation and research.
