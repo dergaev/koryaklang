@@ -1,10 +1,17 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
-export default defineConfig({ plugins: [react], base: '/koryaklang/' })
+import tailwindcss from '@tailwindcss/vite'
+import path from 'node:path'
 
-return {
+export default defineConfig({
   base: '/koryaklang/',
-  build: {
-    sourcemap: emitSourcemaps ? 'inline' : false,
-    minify: !emitSourcemaps,
+  plugins: [
+    react(),
+    tailwindcss(),
+  ],
+  resolve: {
+    alias: {
+      '@': path.resolve(process.cwd(), './src'),
+    },
   },
+})
