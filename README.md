@@ -1,8 +1,4 @@
-# Koryak Dictionary
-
-A digital Koryak–Russian dictionary created to support the documentation, preservation, and study of the Koryak language.
-
-## About the Project
+# KoryakLang
 
 The project aims to make Koryak language materials more accessible by providing a convenient digital platform for working with lexical data.
 
