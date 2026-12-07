@@ -275,13 +275,20 @@ function DictionaryPage() {
     const frame = requestAnimationFrame(() => {
       const target = document.getElementById(`dictionary-entry-${browseTargetId}`)
       if (target) {
-        const top = target.getBoundingClientRect().top + window.scrollY - 18
-        window.scrollTo({ top, behavior: 'auto' })
+        const top = target.getBoundingClientRect().top + window.scrollY
+          - (window.innerHeight - target.offsetHeight) / 2
+        window.scrollTo({ top: Math.max(0, top), behavior: 'auto' })
       }
       setBrowseTargetId(null)
     })
     return () => cancelAnimationFrame(frame)
   }, [browsing, browseStart, browseTargetId, pageItems.length])
+
+  // При возврате из полного словаря показываем верх страницы с поиском.
+  useEffect(() => {
+    if (!browsing) window.scrollTo({ top: 0, behavior: 'auto' })
+  }, [browsing])
+
   const changePage = (direction: -1 | 1) => {
     if (browsing) { setBrowseStart(Math.max(0, Math.min(alphabetical.length - browsePageSize, (browseStart ?? 0) + direction * browsePageSize))); setBrowseTargetId(null); setBrowseSelectedId(null) }
     else setSearchPage(page => Math.max(0, Math.min(pageCount - 1, page + direction)))
@@ -323,7 +330,7 @@ function DictionaryPage() {
         : 'Введите запрос, чтобы начать поиск')}</p>
     </div>
     </>}
-    {browsing && <button className="icon-button dictionary-back-button" type="button" onClick={() => { setBrowseStart(null); setBrowseTargetId(null); setBrowseSelectedId(null); window.scrollTo({ top: 0, behavior: 'auto' }) }} aria-label="Назад к поиску" title="Назад к поиску">
+    {browsing && <button className="icon-button dictionary-back-button" type="button" onClick={() => { setBrowseStart(null); setBrowseTargetId(null); setBrowseSelectedId(null) }} aria-label="Назад к поиску" title="Назад к поиску">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7" /></svg>
       <span>назад</span>
     </button>}
