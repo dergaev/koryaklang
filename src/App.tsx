@@ -144,9 +144,44 @@ function DictionaryPage() {
 
     if (mode === 'translation') {
       const needle = normalizeRussian(raw)
-      const matches = prepared.filter(entry => entry.translation.includes(needle))
-      matches.sort((a, b) => collator.compare(a.article.headword, b.article.headword))
-      return { items: matches.slice(0, 200).map(entry => entry.article), total: matches.length, error: '' }
+    
+      const matches = prepared
+        .filter(entry => entry.translation.includes(needle))
+        .map(entry => {
+          const translation = entry.translation
+          const words = translation.split(/[^\p{L}\p{N}]+/u)
+    
+          let relevance = 4
+    
+          if (translation === needle) {
+            relevance = 0
+          } else if (words.includes(needle)) {
+            relevance = 1
+          } else if (words.some(word => word.startsWith(needle))) {
+            relevance = 2
+          } else {
+            relevance = 3
+          }
+    
+          return { entry, relevance }
+        })
+    
+      matches.sort((a, b) => {
+        if (a.relevance !== b.relevance) {
+          return a.relevance - b.relevance
+        }
+    
+        return collator.compare(
+          a.entry.article.headword,
+          b.entry.article.headword
+        )
+      })
+    
+      return {
+        items: matches.slice(0, 200).map(item => item.entry.article),
+        total: matches.length,
+        error: ''
+      }
     }
 
     if (mode === 'regex') {
