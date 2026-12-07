@@ -45,6 +45,49 @@ function normalizeRussian(value: string) {
     .trim()
 }
 
+// Скобочные пояснения (грамматические формы и дополнительные пометы)
+// не участвуют в поиске по русскому переводу.
+function normalizeTranslation(value: string) {
+  return normalizeRussian(value
+    .replace(/\([^)]*\)|\[[^\]]*\]|\{[^}]*\}/g, ' ')
+    .replace(/(?:^|\s)\d+[.)]\s*/g, ' ')
+    .replace(/[—–-]/g, ' '))
+    .replace(/[^\p{L}\p{N}\s]/gu, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+}
+
+function scoreTranslation(entry: string, queryWords: string[]) {
+  const words = entry.split(/\s+/).filter(Boolean)
+  const bestMatches = queryWords.map(queryWord => {
+    let best = { prefixPenalty: 1, distance: Number.POSITIVE_INFINITY, lengthDifference: Number.POSITIVE_INFINITY, position: Number.POSITIVE_INFINITY }
+    words.forEach((word, position) => {
+      const candidate = {
+        prefixPenalty: word.startsWith(queryWord) ? 0 : 1,
+        distance: levenshteinDistance(queryWord, word),
+        lengthDifference: Math.abs(queryWord.length - word.length),
+        position,
+      }
+      if (candidate.prefixPenalty < best.prefixPenalty ||
+        (candidate.prefixPenalty === best.prefixPenalty && candidate.distance < best.distance) ||
+        (candidate.prefixPenalty === best.prefixPenalty && candidate.distance === best.distance && candidate.lengthDifference < best.lengthDifference) ||
+        (candidate.prefixPenalty === best.prefixPenalty && candidate.distance === best.distance && candidate.lengthDifference === best.lengthDifference && candidate.position < best.position)) {
+        best = candidate
+      }
+    })
+    return best
+  })
+  const maxAllowedDistance = queryWords.map(word => word.length <= 4 ? 2 : Math.max(2, Math.floor(word.length * 0.3)))
+  if (bestMatches.some((match, index) => match.distance > maxAllowedDistance[index])) return null
+  return [
+    bestMatches.reduce((sum, match) => sum + match.prefixPenalty, 0),
+    bestMatches.reduce((sum, match) => sum + match.distance, 0),
+    Math.max(...bestMatches.map(match => match.distance)),
+    bestMatches.reduce((sum, match) => sum + match.position, 0),
+    bestMatches.reduce((sum, match) => sum + match.lengthDifference, 0),
+  ]
+}
+
 const VOWELS = /[аяэеиыуюоё]/g
 const CONSONANTS = /[бвгджзйклмнпрстфхцчшщъь]/g
 function stripVowels(value: string) { return value.replace(VOWELS, '') }
@@ -120,6 +163,7 @@ function DictionaryPage() {
   const [loadError, setLoadError] = useState('')
   const [searchPage, setSearchPage] = useState(0)
   const [browseStart, setBrowseStart] = useState<number | null>(null)
+  const [browseTargetId, setBrowseTargetId] = useState<number | null>(null)
   const inputRef = useRef<HTMLInputElement>(null)
   const searchPageSize = 60
   const browsePageSize = 200
@@ -140,7 +184,7 @@ function DictionaryPage() {
       normalized,
       consonants: stripVowels(normalized),
       pattern: soundPattern(normalized),
-      translation: normalizeRussian(article.definition ?? ''),
+      translation: normalizeTranslation(article.definition ?? ''),
     }
   }), [articles])
 
@@ -149,16 +193,19 @@ function DictionaryPage() {
     if (!raw) return { items: [] as Article[], total: 0, error: '' }
 
     if (mode === 'translation') {
-      const needle = normalizeRussian(raw)
-      const matches = prepared
-        .filter(entry => entry.translation.includes(needle))
-        .map(entry => {
-          const words = entry.translation.split(/[^\p{L}\p{N}]+/u)
-          const relevance = entry.translation === needle ? 0 : words.includes(needle) ? 1
-            : words.some(word => word.startsWith(needle)) ? 2 : 3
-          return { entry, relevance }
-        })
-      matches.sort((a, b) => a.relevance - b.relevance || collator.compare(a.entry.article.headword, b.entry.article.headword))
+      const needle = normalizeTranslation(raw)
+      const queryWords = needle.split(/\s+/).filter(Boolean)
+      if (!queryWords.length) return { items: [] as Article[], total: 0, error: '' }
+      const matches = prepared.flatMap(entry => {
+        const score = scoreTranslation(entry.translation, queryWords)
+        return score === null ? [] : [{ entry, score }]
+      })
+      matches.sort((a, b) => {
+        for (let i = 0; i < a.score.length; i++) {
+          if (a.score[i] !== b.score[i]) return a.score[i] - b.score[i]
+        }
+        return collator.compare(a.entry.article.headword, b.entry.article.headword)
+      })
       return { items: matches.map(item => item.entry.article), total: matches.length, error: '' }
     }
 
@@ -201,7 +248,7 @@ function DictionaryPage() {
   const openAround = (article: Article) => {
     const index = alphabetical.findIndex(item => item.id === article.id)
     setBrowseStart(Math.max(0, Math.min(alphabetical.length - browsePageSize, index - Math.floor(browsePageSize / 2))))
-    window.scrollTo({ top: 0, behavior: 'smooth' })
+    setBrowseTargetId(article.id)
   }
 
   const addLetter = (letter: string) => {
@@ -221,13 +268,26 @@ function DictionaryPage() {
     ? Math.ceil(alphabetical.length / browsePageSize)
     : Math.ceil(search.total / searchPageSize)
   const currentPage = browsing ? Math.floor((browseStart ?? 0) / browsePageSize) : searchPage
+  useEffect(() => {
+    if (!browsing || browseTargetId === null) return
+    const frame = requestAnimationFrame(() => {
+      const target = document.getElementById(`dictionary-entry-${browseTargetId}`)
+      if (target) {
+        const top = target.getBoundingClientRect().top + window.scrollY - 18
+        window.scrollTo({ top, behavior: 'auto' })
+      }
+      setBrowseTargetId(null)
+    })
+    return () => cancelAnimationFrame(frame)
+  }, [browsing, browseStart, browseTargetId, pageItems.length])
   const changePage = (direction: -1 | 1) => {
-    if (browsing) setBrowseStart(Math.max(0, Math.min(alphabetical.length - browsePageSize, (browseStart ?? 0) + direction * browsePageSize)))
+    if (browsing) { setBrowseStart(Math.max(0, Math.min(alphabetical.length - browsePageSize, (browseStart ?? 0) + direction * browsePageSize))); setBrowseTargetId(null) }
     else setSearchPage(page => Math.max(0, Math.min(pageCount - 1, page + direction)))
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }
 
-  return <section className="tool-page">
+  return <section className={`tool-page dictionary-page ${browsing ? 'dictionary-browsing' : ''}`}>
+    {!browsing && <>
     <header className="page-heading">
       <h1>Словарь</h1>
       <p>Ищите по корякскому заголовку или русскому переводу. В русском поиске ударение не учитывается; в корякском поиске учитываются близкие по звучанию варианты. Источник: Т. А. Молл, <i>Корякско-русский словарь</i>, 1960.</p>
@@ -236,7 +296,7 @@ function DictionaryPage() {
       <label htmlFor="dictionary-search">Поисковый запрос</label>
       <div className="search-row">
         <input ref={inputRef} id="dictionary-search" type="search" value={query}
-          onChange={event => { setQuery(event.target.value); setBrowseStart(null) }} placeholder="Введите запрос" autoComplete="off" />
+          onChange={event => { setQuery(event.target.value); setBrowseStart(null); setBrowseTargetId(null) }} placeholder="Введите запрос" autoComplete="off" />
         <button className="button primary-button" type="submit">Найти</button>
       </div>
       <div className="keyboard" aria-label="Специальные символы">
@@ -246,33 +306,38 @@ function DictionaryPage() {
       <fieldset className="mode-switcher">
         <legend>Режим поиска</legend>
         {([['headword', 'По заголовку'], ['translation', 'По переводу'], ['regex', 'Регулярное выражение']] as [Mode, string][]).map(([value, label]) => <label key={value}>
-          <input type="radio" name="search-mode" checked={mode === value} onChange={() => { setMode(value); setBrowseStart(null) }} /><span>{label}</span>
+          <input type="radio" name="search-mode" checked={mode === value} onChange={() => { setMode(value); setBrowseStart(null); setBrowseTargetId(null) }} /><span>{label}</span>
         </label>)}
       </fieldset>
       <p className="hint">{mode === 'headword'
         ? 'Поиск учитывает фонетические и графические варианты.'
         : mode === 'translation'
-          ? 'Поиск по русским определениям без учёта ударения; ё и е считаются одинаковыми.'
+          ? 'Поиск учитывает близость написания слов; ударение и пояснения в скобках не учитываются.'
           : 'Регулярное выражение ищет точное совпадение; учитываются только варианты апострофа.'}</p>
     </form>
     <div className="results-heading" aria-live="polite">
-      <p>{browsing
-        ? `Алфавитный список · ${alphabetical.length} словарных статей`
-        : loadError || search.error || (!articles.length ? 'Загружаем словарь…' : query
-          ? search.total ? `Найдено: ${search.total} · показано ${pageItems.length}` : 'Ничего не найдено'
-          : 'Введите запрос, чтобы начать поиск')}</p>
-      {browsing && <button className="text-link-button" type="button" onClick={() => setBrowseStart(null)}>Вернуться к поиску</button>}
+      <p>{loadError || search.error || (!articles.length ? 'Загружаем словарь…' : query
+        ? search.total ? `Найдено: ${search.total} · показано ${pageItems.length}` : 'Ничего не найдено'
+        : 'Введите запрос, чтобы начать поиск')}</p>
     </div>
+    </>}
+    {browsing && <button className="icon-button dictionary-back-button" type="button" onClick={() => { setBrowseStart(null); setBrowseTargetId(null); window.scrollTo({ top: 0, behavior: 'auto' }) }} aria-label="Назад к поиску" title="Назад к поиску">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7" /></svg>
+    </button>}
     <div className="dictionary-results">
-      {pageItems.map(article => <article className="dictionary-entry" key={article.id}>
+      {pageItems.map(article => <article className="dictionary-entry" id={`dictionary-entry-${article.id}`} key={article.id}>
         <h2>{browsing ? article.headword : <button className="headword-link" type="button" onClick={() => openAround(article)}>{article.headword}</button>}</h2>
         <p>{article.definition}</p>
       </article>)}
     </div>
     {pageCount > 1 && <nav className="pagination" aria-label="Страницы словаря">
-      <button className="page-arrow" type="button" onClick={() => changePage(-1)} disabled={currentPage === 0} aria-label="Предыдущая страница">←</button>
+      <button className="icon-button page-arrow" type="button" onClick={() => changePage(-1)} disabled={currentPage === 0} aria-label="Предыдущая страница">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7" /></svg>
+      </button>
       <span>{currentPage + 1} / {pageCount}</span>
-      <button className="page-arrow" type="button" onClick={() => changePage(1)} disabled={currentPage >= pageCount - 1} aria-label="Следующая страница">→</button>
+      <button className="icon-button page-arrow" type="button" onClick={() => changePage(1)} disabled={currentPage >= pageCount - 1} aria-label="Следующая страница">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7" /></svg>
+      </button>
     </nav>}
   </section>
 }
