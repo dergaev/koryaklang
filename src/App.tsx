@@ -253,6 +253,28 @@ function DictionaryPage() {
     setBrowseSelectedId(article.id)
   }
 
+  // [ref]...[/ref] в словарных определениях обозначает отсылку к другой статье.
+  const findReferenceTarget = (word: string) => {
+    const clean = (value: string) => normalizeHeadword(value).replace(/[^\p{L}\p{N}']/gu, '')
+    const reference = clean(word)
+    return articles.find(item => clean(item.headword) === reference)
+      ?? articles.find(item => clean(item.headword).endsWith(reference))
+  }
+
+  const renderDefinition = (definition: string) =>
+    definition
+      .replace(/\s+([,;])/g, '$1')
+      .split(/(\[ref\][\s\S]*?\[\/ref\])/gi)
+      .map((part, index) => {
+        const match = part.match(/^\[ref\]([\s\S]*?)\[\/ref\]$/i)
+        if (!match) return part
+        const word = match[1]
+        const target = findReferenceTarget(word.trim())
+        return target
+          ? <button key={index} type="button" className="dictionary-ref-link" onClick={() => openAround(target)}>{word}</button>
+          : <span key={index}>{word}</span>
+      })
+
   const addLetter = (letter: string) => {
     const input = inputRef.current
     if (!input) return
@@ -299,7 +321,7 @@ function DictionaryPage() {
     {!browsing && <>
     <header className="page-heading">
       <h1>Словарь</h1>
-      <p>Ищите по корякскому заголовку или русскому переводу. В русском поиске ударение не учитывается; в корякском поиске учитываются близкие по звучанию варианты. Источник: Т. А. Молл, <i>Корякско-русский словарь</i>, 1960.</p>
+      <p>Ищите по корякскому заголовку или русскому переводу. В русском поиске ударение не учитывается; в корякском поиске учитываются близкие по звучанию варианты.</p>
     </header>
     <form className="search-panel" role="search" onSubmit={event => event.preventDefault()}>
       <label htmlFor="dictionary-search">Поисковый запрос</label>
@@ -337,7 +359,7 @@ function DictionaryPage() {
     <div className="dictionary-results">
       {pageItems.map(article => <article className={`dictionary-entry${browsing && browseSelectedId === article.id ? ' is-selected' : ''}`} id={`dictionary-entry-${article.id}`} key={article.id}>
         <h2>{browsing ? article.headword : <button className="headword-link" type="button" onClick={() => openAround(article)}>{article.headword}</button>}</h2>
-        <p>{article.definition}</p>
+        <p>{renderDefinition(article.definition ?? '')}</p>
       </article>)}
     </div>
     {pageCount > 1 && <nav className="pagination" aria-label="Страницы словаря">
