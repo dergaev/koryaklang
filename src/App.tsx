@@ -262,8 +262,8 @@ function DictionaryPage() {
   }
 
   const renderDefinition = (definition: string) =>
-    definition
-      .replace(/\s+([,;])/g, '$1')
+    replaceApostropheVariants(definition)
+      .replace(/\s+([,;)!])/g, '$1')
       .split(/(\[ref\][\s\S]*?\[\/ref\])/gi)
       .map((part, index) => {
         const match = part.match(/^\[ref\]([\s\S]*?)\[\/ref\]$/i)
@@ -332,7 +332,7 @@ function DictionaryPage() {
       </div>
       <div className="keyboard" aria-label="Специальные символы">
         <span>Спецсимволы</span>
-        {['ӄ', 'ӈ', '’'].map(letter => <button key={letter} type="button" onClick={() => addLetter(letter)}>{letter}</button>)}
+        {['ӄ', 'ӈ', "'"].map(letter => <button key={letter} type="button" onClick={() => addLetter(letter)}>{letter}</button>)}
       </div>
       <fieldset className="mode-switcher">
         <legend>Режим поиска</legend>
@@ -358,7 +358,9 @@ function DictionaryPage() {
     </button>}
     <div className="dictionary-results">
       {pageItems.map(article => <article className={`dictionary-entry${browsing && browseSelectedId === article.id ? ' is-selected' : ''}`} id={`dictionary-entry-${article.id}`} key={article.id}>
-        <h2>{browsing ? article.headword : <button className="headword-link" type="button" onClick={() => openAround(article)}>{article.headword}</button>}</h2>
+        <h2>{browsing
+          ? replaceApostropheVariants(article.headword)
+          : <button className="headword-link" type="button" onClick={() => openAround(article)}>{replaceApostropheVariants(article.headword)}</button>}</h2>
         <p>{renderDefinition(article.definition ?? '')}</p>
       </article>)}
     </div>
