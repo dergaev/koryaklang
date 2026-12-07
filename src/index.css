@@ -874,7 +874,5 @@ main { padding-top: 30px; }
 .dictionary-ref-link:hover,
 .dictionary-ref-link:focus-visible {
   color: var(--red);
-  text-decoration: underline;
-  text-decoration-color: var(--red);
-  text-underline-offset: 2px;
+  text-decoration: none;
 }
