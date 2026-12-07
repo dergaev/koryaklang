@@ -164,6 +164,7 @@ function DictionaryPage() {
   const [searchPage, setSearchPage] = useState(0)
   const [browseStart, setBrowseStart] = useState<number | null>(null)
   const [browseTargetId, setBrowseTargetId] = useState<number | null>(null)
+  const [browseSelectedId, setBrowseSelectedId] = useState<number | null>(null)
   const inputRef = useRef<HTMLInputElement>(null)
   const searchPageSize = 60
   const browsePageSize = 200
@@ -249,6 +250,7 @@ function DictionaryPage() {
     const index = alphabetical.findIndex(item => item.id === article.id)
     setBrowseStart(Math.max(0, Math.min(alphabetical.length - browsePageSize, index - Math.floor(browsePageSize / 2))))
     setBrowseTargetId(article.id)
+    setBrowseSelectedId(article.id)
   }
 
   const addLetter = (letter: string) => {
@@ -281,7 +283,7 @@ function DictionaryPage() {
     return () => cancelAnimationFrame(frame)
   }, [browsing, browseStart, browseTargetId, pageItems.length])
   const changePage = (direction: -1 | 1) => {
-    if (browsing) { setBrowseStart(Math.max(0, Math.min(alphabetical.length - browsePageSize, (browseStart ?? 0) + direction * browsePageSize))); setBrowseTargetId(null) }
+    if (browsing) { setBrowseStart(Math.max(0, Math.min(alphabetical.length - browsePageSize, (browseStart ?? 0) + direction * browsePageSize))); setBrowseTargetId(null); setBrowseSelectedId(null) }
     else setSearchPage(page => Math.max(0, Math.min(pageCount - 1, page + direction)))
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }
@@ -321,11 +323,12 @@ function DictionaryPage() {
         : 'Введите запрос, чтобы начать поиск')}</p>
     </div>
     </>}
-    {browsing && <button className="icon-button dictionary-back-button" type="button" onClick={() => { setBrowseStart(null); setBrowseTargetId(null); window.scrollTo({ top: 0, behavior: 'auto' }) }} aria-label="Назад к поиску" title="Назад к поиску">
+    {browsing && <button className="icon-button dictionary-back-button" type="button" onClick={() => { setBrowseStart(null); setBrowseTargetId(null); setBrowseSelectedId(null); window.scrollTo({ top: 0, behavior: 'auto' }) }} aria-label="Назад к поиску" title="Назад к поиску">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7" /></svg>
+      <span>назад</span>
     </button>}
     <div className="dictionary-results">
-      {pageItems.map(article => <article className="dictionary-entry" id={`dictionary-entry-${article.id}`} key={article.id}>
+      {pageItems.map(article => <article className={`dictionary-entry${browsing && browseSelectedId === article.id ? ' is-selected' : ''}`} id={`dictionary-entry-${article.id}`} key={article.id}>
         <h2>{browsing ? article.headword : <button className="headword-link" type="button" onClick={() => openAround(article)}>{article.headword}</button>}</h2>
         <p>{article.definition}</p>
       </article>)}
