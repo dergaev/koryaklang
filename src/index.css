@@ -876,3 +876,32 @@ main { padding-top: 30px; }
   color: var(--red);
   text-decoration: none;
 }
+
+
+/* Единое поведение стрелок и кнопок */
+.icon-button { transition: color 160ms ease; }
+.icon-button:hover:not(:disabled),
+.icon-button:focus-visible { color: var(--red); }
+
+/* Кнопки выбора режима поиска ведут себя как карточки на главной */
+.mode-switcher label { display: inline-flex; }
+.mode-switcher span {
+  transition: transform 180ms ease, background 180ms ease, color 180ms ease, border-color 180ms ease;
+}
+.mode-switcher label:hover span {
+  background: #efede6;
+  transform: translateY(-4px);
+}
+.mode-switcher input:checked + span {
+  color: var(--white);
+  background: var(--blue);
+  border-color: var(--blue);
+}
+.mode-switcher label:hover input:checked + span {
+  color: var(--white);
+  background: var(--blue-dark);
+  border-color: var(--blue-dark);
+}
+@media (prefers-reduced-motion: reduce) {
+  .mode-switcher span, .icon-button { transition: none; }
+}
