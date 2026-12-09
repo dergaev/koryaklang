@@ -794,11 +794,12 @@ main { padding-top: 30px; }
 }
 .dictionary-back-button {
   position: fixed;
-  top: 33px; /* центр шапки высотой 66px */
+  top: 0;
   right: 30px;
   z-index: 30;
   display: inline-flex;
   width: auto;
+  height: 66px;
   align-items: center;
   justify-content: center;
   gap: 7px;
@@ -833,8 +834,9 @@ main { padding-top: 30px; }
 @media (max-width: 760px) {
   .dictionary-browsing { padding-top: 44px; }
   .dictionary-back-button {
-    top: 31px; /* центр мобильной шапки высотой 62px */
+    top: 0;
     right: 12px;
+    height: 62px;
   }
 }
 
