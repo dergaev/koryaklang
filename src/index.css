@@ -905,3 +905,24 @@ main { padding-top: 30px; }
 @media (prefers-reduced-motion: reduce) {
   .mode-switcher span, .icon-button { transition: none; }
 }
+
+/* Единое поведение кнопок: подъём и затемнение, как у карточек главной */
+.primary-button,
+.keyboard button {
+  transition: transform 180ms ease, background 180ms ease, color 180ms ease, border-color 180ms ease;
+}
+.primary-button:hover,
+.primary-button:focus-visible {
+  background: var(--blue-dark);
+  transform: translateY(-4px);
+}
+.keyboard button:hover,
+.keyboard button:focus-visible {
+  color: var(--ink);
+  background: #efede6;
+  border-color: #b6b5b0;
+  transform: translateY(-4px);
+}
+@media (prefers-reduced-motion: reduce) {
+  .primary-button, .keyboard button { transition: none; }
+}
