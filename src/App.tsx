@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { transliterateCyrillicToLatin, transliterateLatinToCyrillic } from './transliteration'
 
 type Route = 'home' | 'dictionary' | 'transliterator' | 'corpus'
 type Mode = 'headword' | 'translation' | 'regex'
@@ -36,107 +37,20 @@ function normalizeHeadword(value: string) {
     .trim()
 }
 
-// Рабочая латиница по таблице фонетического инвентаря.
-// Средняя точка разделяет йотированный согласный и следующий гласный
-// в сочетаниях вроде йа, чтобы отличать их от я, ё и других йотированных гласных.
-const cyrillicLetterMap: Record<string, string> = {
-  а: 'a', б: 'b', в: 'v', г: 'ɣ', д: 'd', е: 'je', ё: 'jo', ж: 'ž', з: 'z',
-  и: 'i', й: 'j', к: 'k', л: 'l', м: 'm', н: 'n', о: 'o', п: 'p', р: 'r',
-  с: 's', т: 't', у: 'u', ф: 'f', х: 'x', ц: 'ts', ч: 'tɕ', ш: 'š', щ: 'šč',
-  ъ: 'ʔ', ы: 'ə', ь: 'ʹ', э: 'e', ю: 'ju', я: 'ja', ӄ: 'q', ӈ: 'ŋ',
-}
-
-const latinToCyrillicTokens: [string, string][] = [
-  ['j·a', 'йа'], ['j·e', 'йэ'], ['j·o', 'йо'], ['j·u', 'йу'],
-  ['tʲ', 'ть'], ['tɕ', 'ч'], ['ts', 'ц'], ['šč', 'щ'],
-  ['ɲ', 'нь'], ['ʎ', 'ль'], ['ɣ', 'г'], ['ŋ', 'ӈ'], ['ə', 'ы'], ['ʔ', 'ъ'],
-  ['ʹ', 'ь'], ['ʼ', '’'], ['ž', 'ж'], ['š', 'ш'],
-  ['je', 'е'], ['jo', 'ё'], ['ju', 'ю'], ['ja', 'я'],
-  ['w', 'в’'], ['h', 'г’'], ['q', 'ӄ'],
-  ['a', 'а'], ['b', 'б'], ['v', 'в'], ['d', 'д'], ['e', 'э'], ['i', 'и'],
-  ['j', 'й'], ['k', 'к'], ['l', 'л'], ['m', 'м'], ['n', 'н'], ['o', 'о'],
-  ['p', 'п'], ['r', 'р'], ['s', 'с'], ['t', 'т'], ['u', 'у'], ['f', 'ф'], ['x', 'х'], ['z', 'з'],
-]
-
-function preserveLetterCase(source: string, result: string) {
-  const letters = Array.from(source).filter(character => /\p{L}/u.test(character))
-  if (!letters.length) return result
-  const casedLetters = letters.filter(character => character.toLocaleLowerCase('ru') !== character.toLocaleUpperCase('ru'))
-  const allUpper = casedLetters.length > 0 && casedLetters.every(character => character === character.toLocaleUpperCase('ru'))
-  if (allUpper) return result.toLocaleUpperCase('ru')
-  if (/^\p{Lu}/u.test(source)) return result.length
-    ? result[0].toLocaleUpperCase('ru') + result.slice(1)
-    : result
-  return result
-}
-
+// Нормализация латинского запроса повторяет уже существующие поисковые
+// сближения кириллических вариантов: q/k, ŋ/ɲ/n, ə/e, h/ɣ, w/v, ʎ/l.
 function transliterateHeadword(value: string) {
   return transliterateCyrillicToLatin(value).toLocaleLowerCase('ru')
 }
 
-function transliterateCyrillicToLatin(value: string) {
-  const source = replaceApostropheVariants(value.normalize('NFC'))
-  let result = ''
-
-  for (let index = 0; index < source.length; index++) {
-    const character = source[index]
-    const next = source[index + 1]
-    let token = character
-    let converted: string | undefined
-
-    // Сочетания, обозначающие отдельные согласные в рабочей транскрипции.
-    const pair = character + (next ?? '')
-    const specialPairs: Record<string, string> = {
-      "в'": 'w', "г'": 'h', нь: 'ɲ', ль: 'ʎ', ть: 'tʲ',
-    }
-    if (specialPairs[pair.toLocaleLowerCase('ru')]) {
-      token = pair
-      converted = specialPairs[pair.toLocaleLowerCase('ru')]
-      index++
-    } else if (character.toLocaleLowerCase('ru') === 'й' && ['а', 'э', 'о', 'у'].includes((next ?? '').toLocaleLowerCase('ru'))) {
-      // Без точки j·a совпало бы с я, а j·o — с ё.
-      token = character
-      converted = 'j·'
-    } else {
-      converted = cyrillicLetterMap[character.toLocaleLowerCase('ru')]
-    }
-
-    result += converted === undefined ? character : preserveLetterCase(token, converted)
-  }
-  return result
-}
-
-function transliterateLatinToCyrillic(value: string) {
-  const source = value.normalize('NFC')
-    .replace(/[áéíóúÁÉÍÓÚ]/g, character => character.normalize('NFD'))
-    .replace(/[’‘ʻ＇′´`']/g, 'ʼ')
-    .replace(/t[͜͡]ɕ/giu, 'tɕ')
-    .replace(/t[͜͡]s/giu, 'ts')
-  let result = ''
-
-  for (let index = 0; index < source.length;) {
-    const rest = source.slice(index)
-    const token = latinToCyrillicTokens.find(([latin]) => rest.toLocaleLowerCase('ru').startsWith(latin))
-    if (!token) {
-      result += source[index]
-      index++
-      continue
-    }
-    const [latin, cyrillic] = token
-    result += preserveLetterCase(source.slice(index, index + latin.length), cyrillic)
-    index += latin.length
-  }
-  return result
-}
-
-// Нормализация латинского запроса повторяет уже существующие поисковые
-// сближения кириллических вариантов: q/k, ŋ/ɲ/n, ə/e, h/ɣ, w/v, ʎ/l.
 function normalizeLatinHeadword(value: string) {
   return replaceApostropheVariants(value.normalize('NFD').replace(/\u0301/g, '').normalize('NFC'))
     .toLocaleLowerCase('ru')
     .replace(/·/g, '')
     .replace(/v'/g, 'w')
     .replace(/g'/g, 'h')
+    .replace(/j(?=[aeou])/g, '')
+    .replace(/ʲ/g, '')
     .replace(/je/g, 'e')
     .replace(/[q]/g, 'k')
     .replace(/[ŋɲ]/g, 'n')
@@ -612,14 +526,12 @@ function TransliteratorPage() {
       </section>
     </div>
     <p className="transliterator-status" role="status" aria-live="polite">{copyStatus || 'Преобразование выполняется автоматически при вводе.'}</p>
-    <p className="transliterator-explanation">Средняя точка <code>·</code> используется в сочетаниях <code>йа</code>, <code>йэ</code>, <code>йо</code> и <code>йу</code> (<code>j·a</code>, <code>j·e</code>, <code>j·o</code>, <code>j·u</code>), чтобы отличать их от йотированных гласных.</p>
 
     <section className="alphabet-section" aria-labelledby="alphabet-title">
       <header className="alphabet-heading">
         <div>
           <h2 id="alphabet-title">О графике</h2>
         </div>
-        <p>В таблицах приведены соответствия между кириллическими знаками и выбранной латинской графикой. Знаки в квадратных и круглых скобках сохранены по исходной таблице.</p>
       </header>
 
       <div className="inventory-section">
@@ -635,7 +547,7 @@ function TransliteratorPage() {
               <tr><th scope="row">Взрывные</th>
                 <td><span className="inventory-cyrillic">п</span><span className="inventory-latin">p</span></td><td>—</td>
                 <td><span className="inventory-cyrillic">т</span><span className="inventory-latin">t</span></td>
-                <td><span className="inventory-cyrillic">т</span><span className="inventory-latin">tʲ</span><small>В поле ввода: ть ↔ tʲ</small></td>
+                <td><span className="inventory-cyrillic">т</span><span className="inventory-latin">tʲ</span></td>
                 <td><span className="inventory-cyrillic">к</span><span className="inventory-latin">k</span></td>
                 <td><span className="inventory-cyrillic">ӄ</span><span className="inventory-latin">q</span></td><td>— / (ʔ)¹</td>
               </tr>
