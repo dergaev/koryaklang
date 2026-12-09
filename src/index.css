@@ -926,3 +926,33 @@ main { padding-top: 30px; }
 @media (prefers-reduced-motion: reduce) {
   .primary-button, .keyboard button { transition: none; }
 }
+
+
+/* Стабильная ширина страницы при появлении вертикальной прокрутки */
+html {
+  scrollbar-gutter: stable;
+}
+
+/* Постоянная закреплённая шапка с кнопкой управления меню */
+.mobile-header {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  display: flex;
+  flex: 0 0 66px;
+  height: 66px;
+  min-height: 66px;
+  background: rgba(255, 255, 255, .96);
+  border-bottom: 1px solid var(--line);
+  backdrop-filter: blur(10px);
+}
+.mobile-header .icon-button {
+  flex: 0 0 40px;
+}
+@media (max-width: 760px) {
+  .mobile-header {
+    flex-basis: 62px;
+    height: 62px;
+    min-height: 62px;
+  }
+}
