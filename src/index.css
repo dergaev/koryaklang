@@ -357,7 +357,7 @@ main {
   border-right: 1px solid var(--line);
   border-bottom: 1px solid var(--line);
 }
-.output-panel { background: var(--paper); }
+.output-panel { background: var(--white); }
 .panel-heading {
   display: flex;
   height: 54px;
@@ -999,13 +999,13 @@ html {
 .clear-button {
   flex: 0 0 auto;
   padding: 10px 16px;
-  color: var(--ink);
-  background: #f7f5ef;
-  border: 1px solid var(--line);
+  color: var(--white);
+  background: var(--blue);
+  border: 1px solid var(--blue);
   cursor: pointer;
   transition: background 160ms ease, transform 160ms ease;
 }
-.clear-button:hover:not(:disabled) { background: #efede6; transform: translateY(-2px); }
+.clear-button:hover:not(:disabled) { background: var(--blue-dark); transform: translateY(-2px); }
 .clear-button:disabled { opacity: .45; cursor: default; }
 .transliterator-grid {
   border-top: 1px solid var(--line);
@@ -1074,6 +1074,7 @@ html {
 .inventory-table-wrap { width: 100%; overflow-x: auto; border-top: 1px solid var(--line); }
 .inventory-table {
   width: 100%;
+  table-layout: fixed;
   font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
   min-width: 650px;
   border-collapse: collapse;
@@ -1090,7 +1091,9 @@ html {
 .inventory-table td {
   padding: 12px 14px;
   border-bottom: 1px solid var(--line);
-  vertical-align: top;
+  height: 68px;
+  vertical-align: middle;
+  text-align: center;
 }
 .inventory-table thead th {
   color: #555;
@@ -1153,8 +1156,8 @@ html {
 .consonant-inventory-table td .inventory-cyrillic,
 .consonant-inventory-table td .inventory-latin {
   display: inline-block;
-  margin-right: 7px;
-  min-width: 14px;
+  margin-right: 4px;
+  min-width: 0;
 }
 .consonant-inventory-table td .inventory-cyrillic { color: var(--ink); font-size: 17px; }
 .consonant-inventory-table td .inventory-latin { color: var(--blue-dark); font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size: 17px; }
@@ -1163,3 +1166,13 @@ html {
 @media (max-width: 760px) {
   .consonant-inventory-table { min-width: 930px; }
 }
+
+/* Transliteration inventory: equal symbol sizing and centered, regular cells. */
+.inventory-table td .inventory-cyrillic,
+.inventory-table td .inventory-latin,
+.inventory-table td .inventory-variant { font-size: 17px !important; line-height: 1.2; }
+.inventory-table td { text-align: center; vertical-align: middle; }
+.transliterator-grid .output-panel,
+.transliterator-grid .output-panel textarea { background: var(--white); }
+.clear-button { color: var(--white); background: var(--blue); border-color: var(--blue); }
+.clear-button:hover:not(:disabled) { color: var(--white); background: var(--blue-dark); }
