@@ -552,9 +552,8 @@ function TransliteratorPage() {
                 <td><span className="inventory-cyrillic">ӄ</span><span className="inventory-latin">q</span></td><td><span className="inventory-latin">ʔ¹</span></td>
               </tr>
               <tr><th scope="row">Аффрикаты</th><td></td>
-                <td><span className="inventory-cyrillic">ц</span><span className="inventory-latin">ts</span></td>
-                <td><span className="inventory-cyrillic">ч</span><span className="inventory-latin">tɕ</span></td>
-                <td><span className="inventory-cyrillic">ч</span><span className="inventory-latin">tɕ</span></td><td></td><td></td><td></td>
+                <td><span className="inventory-cyrillic">ц</span><span className="inventory-variant">ts</span></td>
+                <td colSpan={2}><span className="inventory-cyrillic">ч</span><span className="inventory-latin">tɕ</span></td><td></td><td></td><td></td>
               </tr>
               <tr><th scope="row">Носовые</th><td><span className="inventory-cyrillic">м</span><span className="inventory-latin">m</span></td>
                 <td></td><td><span className="inventory-cyrillic">н</span><span className="inventory-latin">n</span></td>
@@ -562,18 +561,20 @@ function TransliteratorPage() {
                 <td><span className="inventory-cyrillic">ӈ</span><span className="inventory-latin">ŋ</span></td><td></td><td></td>
               </tr>
               <tr><th scope="row">Вибранты</th><td></td><td></td>
-                <td><span className="inventory-cyrillic">р</span><span className="inventory-latin">r</span></td><td></td><td></td><td></td><td></td>
+                <td><span className="inventory-cyrillic">р</span><span className="inventory-variant">r</span></td><td></td><td></td><td></td><td></td>
               </tr>
               <tr><th scope="row">Фрикативные</th>
-                <td><span className="inventory-cyrillic">в</span><span className="inventory-latin">v</span></td>
-                <td><span className="inventory-cyrillic">в</span><span className="inventory-latin">v</span></td>
-                <td><span className="inventory-cyrillic">с</span><span className="inventory-latin">s</span></td>
-                <td><span className="inventory-cyrillic">й³</span><span className="inventory-latin">j</span></td><td></td><td></td><td></td>
+                <td colSpan={2}><span className="inventory-cyrillic">в</span><span className="inventory-latin">v</span></td>
+                <td><span className="inventory-cyrillic">с</span><span className="inventory-variant">s</span></td>
+                <td></td><td></td><td></td><td></td>
               </tr>
               <tr><th scope="row">Аппроксиманты</th>
                 <td><span className="inventory-variant">β</span><span className="inventory-cyrillic">в’</span><span className="inventory-latin">w</span></td>
                 <td></td><td><span className="inventory-cyrillic">л</span><span className="inventory-latin">l</span></td>
-                <td><span className="inventory-cyrillic">ль²</span><span className="inventory-latin">ʎ</span></td>
+                <td className="inventory-stacked-cell">
+                  <span><span className="inventory-cyrillic">й³</span><span className="inventory-latin">j</span></span>
+                  <span><span className="inventory-cyrillic">ль²</span><span className="inventory-latin">ʎ</span></span>
+                </td>
                 <td><span className="inventory-cyrillic">г</span><span className="inventory-latin">ɣ</span></td><td></td>
                 <td><span className="inventory-cyrillic">г’</span><span className="inventory-latin">h</span></td>
               </tr>
