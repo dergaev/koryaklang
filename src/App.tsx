@@ -440,7 +440,14 @@ export default function App() {
     </aside>
     <div className="page">
       <header className="mobile-header">
-        <button className="icon-button" type="button" aria-label="Открыть меню" onClick={() => { setCollapsed(false); setMenuOpen(true) }}>
+        <button className="icon-button" type="button" aria-label="Открыть меню" onClick={() => {
+          if (window.matchMedia('(max-width: 760px)').matches) {
+            setCollapsed(false)
+            setMenuOpen(true)
+          } else {
+            setCollapsed(value => !value)
+          }
+        }}>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
         </button>
         <a className="brand" href="#home"><img src={`${import.meta.env.BASE_URL}assets/koryaklang-logo.png`} alt="" /><span>KoryakLang</span></a>
