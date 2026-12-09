@@ -1037,22 +1037,6 @@ html {
   color: var(--muted);
   font-size: 12px;
 }
-.transliterator-explanation {
-  max-width: 820px;
-  margin: 8px 0 0;
-  color: #666;
-  font-size: 13px;
-  line-height: 1.6;
-}
-.transliterator-explanation code,
-.graphic-notes code,
-.transliteration-conventions code {
-  padding: 1px 4px;
-  color: var(--blue-dark);
-  background: #f2f1ec;
-  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
-  font-size: .95em;
-}
 .alphabet-section {
   margin-top: 78px;
   padding-top: 30px;
@@ -1120,15 +1104,7 @@ html {
 .inventory-table .inventory-cyrillic,
 .inventory-table .inventory-latin { color: var(--blue-dark); font-size: 17px; }
 .inventory-table .inventory-latin { font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; }
-.inventory-table .inventory-latin small {
-  display: block;
-  max-width: 270px;
-  margin-top: 3px;
-  color: var(--muted);
-  font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
-  font-size: 11px;
-  line-height: 1.4;
-}
+
 .inventory-footnote { margin: 12px 0 0; color: var(--muted); font-size: 12px; }
 .vowel-inventory-table { min-width: 0; }
 .vowel-inventory-table td { height: 66px; vertical-align: middle; }
@@ -1146,7 +1122,7 @@ html {
   border-top: 1px solid var(--line);
 }
 .consonant-notes {
-  margin-top: 16px;
+  margin: 46px 0;
   padding-top: 0;
   border-top: 0;
 }
@@ -1169,7 +1145,7 @@ html {
   .inventory-table { min-width: 610px; }
   .vowel-inventory-table { min-width: 0; }
   .graphic-notes { margin-top: 36px; }
-  .consonant-notes { margin-top: 12px; }
+  .consonant-notes { margin: 36px 0; }
   .graphic-notes li { margin-bottom: 12px; }
 }
 
@@ -1181,15 +1157,9 @@ html {
   min-width: 14px;
 }
 .consonant-inventory-table td .inventory-cyrillic { color: var(--ink); font-size: 17px; }
-.consonant-inventory-table td .inventory-latin { color: var(--blue-dark); font-family: Georgia, 'Times New Roman', serif; font-size: 17px; }
-.consonant-inventory-table td small {
-  display: block;
-  margin-top: 3px;
-  color: var(--muted);
-  font-size: 10px;
-  line-height: 1.35;
-}
-.inventory-variant { display: block; margin-bottom: 5px; color: var(--muted); font-family: Georgia, 'Times New Roman', serif; font-size: 13px; }
+.consonant-inventory-table td .inventory-latin { color: var(--blue-dark); font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size: 17px; }
+
+.inventory-variant { display: block; margin-bottom: 5px; color: var(--muted); font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size: 13px; }
 @media (max-width: 760px) {
   .consonant-inventory-table { min-width: 930px; }
 }
