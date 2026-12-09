@@ -45,16 +45,27 @@ function normalizeRussian(value: string) {
     .trim()
 }
 
-// Скобочные пояснения (грамматические формы и дополнительные пометы)
-// не участвуют в поиске по русскому переводу.
+// Основной текст и скобочные пояснения нормализуются отдельно:
+// пояснения участвуют в поиске, но обычно имеют меньший приоритет.
 function normalizeTranslation(value: string) {
   return normalizeRussian(value
-    .replace(/\([^)]*\)|\[[^\]]*\]|\{[^}]*\}/g, ' ')
     .replace(/(?:^|\s)\d+[.)]\s*/g, ' ')
     .replace(/[—–-]/g, ' '))
     .replace(/[^\p{L}\p{N}\s]/gu, ' ')
     .replace(/\s+/g, ' ')
     .trim()
+}
+
+function splitTranslationParts(value: string) {
+  const parenthetical: string[] = []
+  const main = value.replace(/\([^)]*\)|\[[^\]]*\]|\{[^}]*\}/g, match => {
+    parenthetical.push(match.slice(1, -1))
+    return ' '
+  })
+  return {
+    main: normalizeTranslation(main),
+    parenthetical: normalizeTranslation(parenthetical.join(' ')),
+  }
 }
 
 function scoreTranslation(entry: string, queryWords: string[]) {
@@ -86,6 +97,13 @@ function scoreTranslation(entry: string, queryWords: string[]) {
     bestMatches.reduce((sum, match) => sum + match.position, 0),
     bestMatches.reduce((sum, match) => sum + match.lengthDifference, 0),
   ]
+}
+
+function compareTranslationScores(left: number[], right: number[]) {
+  for (let i = 0; i < Math.min(left.length, right.length); i++) {
+    if (left[i] !== right[i]) return left[i] - right[i]
+  }
+  return left.length - right.length
 }
 
 const VOWELS = /[аяэеиыуюоё]/g
@@ -185,7 +203,7 @@ function DictionaryPage() {
       normalized,
       consonants: stripVowels(normalized),
       pattern: soundPattern(normalized),
-      translation: normalizeTranslation(article.definition ?? ''),
+      translation: splitTranslationParts(article.definition ?? ''),
     }
   }), [articles])
 
@@ -198,13 +216,22 @@ function DictionaryPage() {
       const queryWords = needle.split(/\s+/).filter(Boolean)
       if (!queryWords.length) return { items: [] as Article[], total: 0, error: '' }
       const matches = prepared.flatMap(entry => {
-        const score = scoreTranslation(entry.translation, queryWords)
-        return score === null ? [] : [{ entry, score }]
+        const mainScore = scoreTranslation(entry.translation.main, queryWords)
+        const parentheticalScore = scoreTranslation(entry.translation.parenthetical, queryWords)
+        if (mainScore === null && parentheticalScore === null) return []
+
+        // Сравниваем качество совпадения прежде, чем учитывать его источник:
+        // сильное совпадение в скобках может обойти слабое совпадение в основном тексте.
+        // При одинаковом качестве основной текст получает преимущество.
+        const useParenthetical = mainScore === null || (parentheticalScore !== null &&
+          compareTranslationScores(parentheticalScore, mainScore) < 0)
+        const score = useParenthetical ? parentheticalScore! : mainScore!
+        return [{ entry, score, sourcePenalty: useParenthetical ? 1 : 0 }]
       })
       matches.sort((a, b) => {
-        for (let i = 0; i < a.score.length; i++) {
-          if (a.score[i] !== b.score[i]) return a.score[i] - b.score[i]
-        }
+        const scoreDifference = compareTranslationScores(a.score, b.score)
+        if (scoreDifference !== 0) return scoreDifference
+        if (a.sourcePenalty !== b.sourcePenalty) return a.sourcePenalty - b.sourcePenalty
         return collator.compare(a.entry.article.headword, b.entry.article.headword)
       })
       return { items: matches.map(item => item.entry.article), total: matches.length, error: '' }
@@ -321,7 +348,7 @@ function DictionaryPage() {
     {!browsing && <>
     <header className="page-heading">
       <h1>Словарь</h1>
-      <p>Ищите по корякскому заголовку или русскому переводу. В русском поиске ударение не учитывается; в корякском поиске учитываются близкие по звучанию варианты. Источник: Т. А. Молл, Корякско-русский словарь, 1960.</p>
+      <p>Ищите по корякскому заголовку или русскому переводу. В русском поиске ударение не учитывается; в корякском поиске учитываются близкие по звучанию варианты.</p>
     </header>
     <form className="search-panel" role="search" onSubmit={event => event.preventDefault()}>
       <label htmlFor="dictionary-search">Поисковый запрос</label>
