@@ -990,11 +990,12 @@ html {
 .transliterator-controls p + p { margin-top: 3px; color: var(--muted); }
 .transliterator-kicker {
   margin: 0 0 8px;
-  color: var(--red);
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: .12em;
-  text-transform: uppercase;
+  color: #111;
+  font-family: Helvetica, Arial, sans-serif;
+  font-size: 16px;
+  font-weight: 400;
+  letter-spacing: normal;
+  text-transform: none;
 }
 .clear-button {
   flex: 0 0 auto;
@@ -1027,9 +1028,15 @@ html {
 .transliterator-grid .text-panel textarea:focus-visible { outline: 2px solid var(--blue); outline-offset: -3px; }
 .transliterator-grid .panel-heading button {
   padding: 6px 9px;
-  border: 1px solid transparent;
+  color: var(--ink);
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  cursor: pointer;
+  transition: color 140ms ease;
 }
-.transliterator-grid .panel-heading button:hover:not(:disabled) { color: var(--red); border-color: var(--line); }
+.transliterator-grid .panel-heading button:hover:not(:disabled),
+.transliterator-grid .panel-heading button:focus-visible { color: var(--red); border: 0; }
 .transliterator-grid .panel-heading button:disabled { opacity: .4; cursor: default; }
 .transliterator-status {
   min-height: 24px;
@@ -1176,3 +1183,18 @@ html {
 .transliterator-grid .output-panel textarea { background: var(--white); }
 .clear-button { color: var(--white); background: var(--blue); border-color: var(--blue); }
 .clear-button:hover:not(:disabled) { color: var(--white); background: var(--blue-dark); }
+
+
+/* Consonant inventory: centered places of articulation and stacked palatal approximants. */
+.consonant-inventory-table .inventory-stacked-cell > span {
+  display: block;
+  line-height: 1.45;
+}
+.consonant-inventory-table .inventory-stacked-cell > span + span {
+  margin-top: 5px;
+}
+.consonant-inventory-table .inventory-variant {
+  color: var(--muted);
+  font-size: 17px !important;
+  line-height: 1.2;
+}
