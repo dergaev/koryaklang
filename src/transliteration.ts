@@ -69,10 +69,9 @@ function tokenizeCyrillic(value: string): CyrillicToken[] {
     const next = source[index + 1] ?? ''
     const pair = (character + next).toLocaleLowerCase('ru')
     const pairMapping = cyrillicPairs[pair]
-    const followingLower = (source[index + 2] ?? '').toLocaleLowerCase('ru')
-    const splitBeforeIotated = ['нь', 'ль'].includes(pair) && Object.prototype.hasOwnProperty.call(iotatedVowels, followingLower)
-
-    if (pairMapping && !splitBeforeIotated) {
+    // Палатальные диграфы должны оставаться единым токеном и перед
+    // йотированными гласными: ње → ɲe, льё → ʎo, без дополнительного j.
+    if (pairMapping) {
       tokens.push({
         source: character + next,
         lower: pair,
