@@ -1199,23 +1199,27 @@ html {
   line-height: 1.2;
 }
 
-/* Language switcher */
+/* Minimal language switcher above the sidebar signature. */
 .language-switch {
-  display: inline-flex;
-  min-width: 38px;
-  height: 32px;
+  display: flex;
   align-items: center;
-  justify-content: center;
-  padding: 0 8px;
-  color: var(--ink);
-  background: transparent;
-  border: 1px solid #a9aaa6;
-  border-radius: 2px;
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: .06em;
-  cursor: pointer;
+  gap: 7px;
+  margin-bottom: 12px;
+  color: #92928d;
+  font-size: 10px;
+  line-height: 1;
+  letter-spacing: .09em;
 }
-.language-switch:hover { color: var(--white); background: var(--blue); border-color: var(--blue); }
-.mobile-language-switch { margin-left: auto; }
-@media (min-width: 761px) { .mobile-language-switch { display: none; } }
+.language-option {
+  padding: 2px 0;
+  color: inherit;
+  background: none;
+  border: 0;
+  font: inherit;
+  letter-spacing: inherit;
+  cursor: pointer;
+  transition: color 140ms ease;
+}
+.language-option:hover,
+.language-option.active { color: var(--ink); }
+.language-option.active { font-weight: 700; }
