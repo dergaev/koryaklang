@@ -1202,6 +1202,7 @@ html {
 /* Minimal language switcher above the sidebar signature. */
 .language-switch {
   display: flex;
+  font-style: normal;
   align-items: center;
   gap: 6px;
   margin-bottom: 19px;
@@ -1211,6 +1212,7 @@ html {
 }
 .language-option {
   padding: 0;
+  font-style: normal;
   color: inherit;
   background: none;
   border: 0;
