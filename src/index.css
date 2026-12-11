@@ -1203,23 +1203,22 @@ html {
 .language-switch {
   display: flex;
   align-items: center;
-  gap: 7px;
-  margin-bottom: 12px;
-  color: #92928d;
-  font-size: 10px;
-  line-height: 1;
-  letter-spacing: .09em;
+  gap: 6px;
+  margin-bottom: 19px;
+  color: #858585;
+  font-size: 11px;
+  line-height: 1.4;
 }
 .language-option {
-  padding: 2px 0;
+  padding: 0;
   color: inherit;
   background: none;
   border: 0;
   font: inherit;
-  letter-spacing: inherit;
+  text-align: left;
   cursor: pointer;
   transition: color 140ms ease;
 }
 .language-option:hover,
-.language-option.active { color: var(--ink); }
-.language-option.active { font-weight: 700; }
+.language-option.active { color: #111; }
+.language-option.active { text-decoration: underline; text-underline-offset: 3px; }
