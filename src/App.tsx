@@ -644,7 +644,6 @@ export default function App() {
     <aside className="sidebar" aria-label={lang === 'ru' ? 'Основная навигация' : 'Main navigation'}>
       <div className="sidebar-top">
         <a className="brand" href="#home"><img src={`${import.meta.env.BASE_URL}assets/koryaklang-logo.png`} alt="" /><span>KoryakLang</span></a>
-        <button className="language-switch" type="button" onClick={() => setLang(value => value === 'ru' ? 'en' : 'ru')} aria-label={lang === 'ru' ? 'Switch to English' : 'Переключить на русский'}>{lang === 'ru' ? 'EN' : 'RU'}</button>
         <button className="icon-button collapse-button" type="button" aria-label={lang === 'ru' ? 'Свернуть меню' : 'Collapse menu'} onClick={() => setCollapsed(true)}>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7" /></svg>
         </button>
@@ -655,7 +654,14 @@ export default function App() {
       <nav className="nav-list">
         {localizedRoutes.map(item => <a key={item.id} href={`#${item.id}`} className={route === item.id ? 'active' : ''} aria-current={route === item.id ? 'page' : undefined}>{item.label}</a>)}
       </nav>
-      <div className="sidebar-footer"><p>Иван Дергаев</p><a href="mailto:iadergaev@gmail.com">iadergaev@gmail.com</a></div>
+      <div className="sidebar-footer">
+        <div className="language-switch" aria-label={lang === 'ru' ? 'Язык сайта' : 'Website language'}>
+          <button className={lang === 'en' ? 'language-option active' : 'language-option'} type="button" onClick={() => setLang('en')} aria-pressed={lang === 'en'}>ENG</button>
+          <span aria-hidden="true">·</span>
+          <button className={lang === 'ru' ? 'language-option active' : 'language-option'} type="button" onClick={() => setLang('ru')} aria-pressed={lang === 'ru'}>RUS</button>
+        </div>
+        <p>Иван Дергаев</p><a href="mailto:iadergaev@gmail.com">iadergaev@gmail.com</a>
+      </div>
     </aside>
     <div className="page">
       <header className="mobile-header">
@@ -670,7 +676,6 @@ export default function App() {
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
         </button>
         <a className="brand" href="#home"><img src={`${import.meta.env.BASE_URL}assets/koryaklang-logo.png`} alt="" /><span>KoryakLang</span></a>
-        <button className="language-switch mobile-language-switch" type="button" onClick={() => setLang(value => value === 'ru' ? 'en' : 'ru')}>{lang === 'ru' ? 'EN' : 'RU'}</button>
       </header>
       <main>{route === 'home' ? <HomePage lang={lang} /> : route === 'dictionary' ? <DictionaryPage lang={lang} /> : route === 'transliterator' ? <TransliteratorPage lang={lang} /> : <EmptyPage lang={lang} />}</main>
     </div>
