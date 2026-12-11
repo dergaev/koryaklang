@@ -408,6 +408,7 @@ function DictionaryPage({ lang }: { lang: Language }) {
     <header className="page-heading">
       <h1>{lang === 'ru' ? 'Словарь' : 'Dictionary'}</h1>
       <p>{lang === 'ru' ? 'Ищите по корякскому заголовку кириллицей или латиницей либо по русскому переводу. Поиск учитывает близкие по звучанию варианты. Источник: Т. А. Молл, Корякско-русский словарь, 1960.' : 'Search by Koryak headwords in Cyrillic or Latin script, or by English definitions. Search accounts for phonetic and spelling variants. Source: T. A. Moll, Koryak–Russian Dictionary, 1960.'}</p>
+      {lang === 'en' && <p className="translation-notice">English definitions are machine-translated from Russian and have not yet been reviewed. They may contain errors.</p>}
     </header>
     <form className="search-panel" role="search" onSubmit={event => event.preventDefault()}>
       <label htmlFor="dictionary-search">{lang === 'ru' ? 'Поисковый запрос' : 'Search query'}</label>
