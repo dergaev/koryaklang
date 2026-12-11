@@ -3,7 +3,8 @@ import { transliterateCyrillicToLatin, transliterateLatinToCyrillic } from './tr
 
 type Route = 'home' | 'dictionary' | 'transliterator' | 'corpus'
 type Mode = 'headword' | 'translation' | 'regex'
-type Article = { id: number; headword: string; definition: string }
+type Article = { id: number; headword: string; definition: string; definition_en?: string }
+type Language = 'ru' | 'en'
 
 const routes: { id: Route; label: string }[] = [
   { id: 'home', label: 'главная' },
@@ -164,53 +165,54 @@ function minFormDistance(entry: string, query: string, prefixOnly: boolean) {
   return levenshteinDistance(prefixOnly ? entry.slice(0, query.length) : entry, query)
 }
 
-function HomePage() {
+function HomePage({ lang }: { lang: Language }) {
   return <>
     <section className="home-about" aria-labelledby="home-about-title">
       <figure className="home-photo">
         <img src={`${import.meta.env.BASE_URL}assets/photo_main_page.jpg`} alt="" />
-        <h1 id="home-about-title">О проекте</h1>
+        <h1 id="home-about-title">{lang === 'ru' ? 'О проекте' : 'About the project'}</h1>
         <figcaption>(с) В. И. Иохельсон</figcaption>
       </figure>
       <div className="intro">
-        <p className="lead">KoryakLang — цифровой ресурс для изучения, сохранения и исследования корякского языка.</p>
-        <p>Мы собираем словарные материалы, тексты на корякском языке и создаём инструменты для работы с ним. Проект создают студенты Школы Лингвистики НИУ ВШЭ и сотрудники Арктической лаборатории.</p>
+        <p className="lead">{lang === 'ru' ? 'KoryakLang — цифровой ресурс для изучения, сохранения и исследования корякского языка.' : 'KoryakLang is a digital resource for learning, preserving, and researching the Koryak language.'}</p>
+        <p>{lang === 'ru' ? 'Мы собираем словарные материалы, тексты на корякском языке и создаём инструменты для работы с ним. Проект создают студенты Школы Лингвистики НИУ ВШЭ и сотрудники Арктической лаборатории.' : 'We collect dictionary materials and Koryak texts, and develop tools for working with them. The project is created by students of the HSE University School of Linguistics and members of the Arctic Laboratory.'}</p>
       </div>
     </section>
     <section className="section-block" aria-labelledby="directions-title">
-      <header className="section-heading"><h2 id="directions-title">Начните исследование</h2></header>
+      <header className="section-heading"><h2 id="directions-title">{lang === 'ru' ? 'Начните исследование' : 'Explore the project'}</h2></header>
       <div className="feature-grid">
         <a className="feature-card accent-card" href="#dictionary">
-          <h3>Словарь</h3><p>Поиск по корякским заголовкам и русским переводам.</p>
-          <span className="card-action">Открыть словарь →</span>
+          <h3>{lang === 'ru' ? 'Словарь' : 'Dictionary'}</h3><p>{lang === 'ru' ? 'Поиск по корякским заголовкам и русским переводам.' : 'Search Koryak headwords and English definitions.'}</p>
+          <span className="card-action">{lang === 'ru' ? 'Открыть словарь →' : 'Open dictionary →'}</span>
         </a>
-        <a className="feature-card" href="#transliterator">
-          <h3>Транслитератор</h3><p>Инструмент для работы с разными системами записи корякского языка.</p>
-          <span className="card-action">Открыть →</span>
+        <a className="feature-card accent-card" href="#transliterator">
+          <h3>{lang === 'ru' ? 'Транслитератор' : 'Transliterator'}</h3><p>{lang === 'ru' ? 'Инструмент для работы с разными системами записи корякского языка.' : 'A tool for converting between Koryak writing systems.'}</p>
+          <span className="card-action">{lang === 'ru' ? 'Открыть →' : 'Open →'}</span>
         </a>
         <a className="feature-card" href="#corpus">
-          <h3>Корпус</h3><p>Тексты на корякском языке и поиск по материалам.</p>
-          <span className="card-action">Открыть →</span>
+          <h3>{lang === 'ru' ? 'Корпус' : 'Corpus'}</h3><p>{lang === 'ru' ? 'Тексты на корякском языке и поиск по материалам.' : 'Koryak texts and search across the materials.'}</p>
+          <span className="card-action">{lang === 'ru' ? 'Открыть →' : 'Open →'}</span>
         </a>
       </div>
     </section>
   </>
 }
 
-function EmptyPage() {
+function EmptyPage({ lang }: { lang: Language }) {
   return <section className="placeholder">
     <img src={`${import.meta.env.BASE_URL}assets/raven.png`} alt="" />
-    <p className="raven-caption">кар-кар</p>
-    <h1>Кажется, тут пока ничего нет</h1>
-    <a className="text-link" href="#home">На главную</a>
+    <p className="raven-caption">{lang === 'ru' ? 'кар-кар' : 'caw-caw'}</p>
+    <h1>{lang === 'ru' ? 'Кажется, тут пока ничего нет' : 'There is nothing here yet'}</h1>
+    <a className="text-link" href="#home">{lang === 'ru' ? 'На главную' : 'Back to home'}</a>
   </section>
 }
 
-function DictionaryPage() {
+function DictionaryPage({ lang }: { lang: Language }) {
   const [articles, setArticles] = useState<Article[]>([])
   const [query, setQuery] = useState('')
   const [mode, setMode] = useState<Mode>('headword')
   const [loadError, setLoadError] = useState('')
+  const [englishTranslations, setEnglishTranslations] = useState<Record<string, string>>({})
   const [searchPage, setSearchPage] = useState(0)
   const [browseStart, setBrowseStart] = useState<number | null>(null)
   const [browseTargetId, setBrowseTargetId] = useState<number | null>(null)
@@ -223,7 +225,11 @@ function DictionaryPage() {
     fetch(`${import.meta.env.BASE_URL}assets/koryak-dictionary.json`)
       .then(response => { if (!response.ok) throw new Error('load'); return response.json() })
       .then((data: Article[]) => setArticles(Array.isArray(data) ? data : []))
-      .catch(() => setLoadError('Не удалось загрузить словарные данные.'))
+      .catch(() => setLoadError('load'))
+    fetch(`${import.meta.env.BASE_URL}assets/koryak-dictionary-en.json`)
+      .then(response => { if (!response.ok) throw new Error('translations'); return response.json() })
+      .then((data: Record<string, string>) => setEnglishTranslations(data && typeof data === 'object' ? data : {}))
+      .catch(() => setEnglishTranslations({}))
   }, [])
 
   useEffect(() => { setSearchPage(0) }, [query, mode])
@@ -241,9 +247,9 @@ function DictionaryPage() {
       normalizedLatin,
       latinConsonants: stripLatinVowels(normalizedLatin),
       latinPattern: latinSoundPattern(normalizedLatin),
-      translation: splitTranslationParts(article.definition ?? ''),
+      translation: splitTranslationParts(lang === 'en' ? (englishTranslations[String(article.id)] ?? '') : (article.definition ?? '')),
     }
-  }), [articles])
+  }), [articles, englishTranslations, lang])
 
   const search = useMemo(() => {
     const raw = query.trim()
@@ -278,7 +284,7 @@ function DictionaryPage() {
     if (mode === 'regex') {
       let expression: RegExp
       try { expression = new RegExp(replaceApostropheVariants(raw), 'u') }
-      catch { return { items: [] as Article[], total: 0, error: 'Некорректное регулярное выражение.' } }
+      catch { return { items: [] as Article[], total: 0, error: lang === 'ru' ? 'Некорректное регулярное выражение.' : 'Invalid regular expression.' } }
       const matches = articles.filter(article => {
         expression.lastIndex = 0
         const matchesCyrillic = expression.test(replaceApostropheVariants(article.headword))
@@ -400,41 +406,41 @@ function DictionaryPage() {
   return <section className={`tool-page dictionary-page ${browsing ? 'dictionary-browsing' : ''}`}>
     {!browsing && <>
     <header className="page-heading">
-      <h1>Словарь</h1>
-      <p>Ищите по корякскому заголовку кириллицей или латиницей либо по русскому переводу. Поиск учитывает близкие по звучанию варианты. Источник: Т. А. Молл, Корякско-русский словарь, 1960.</p>
+      <h1>{lang === 'ru' ? 'Словарь' : 'Dictionary'}</h1>
+      <p>{lang === 'ru' ? 'Ищите по корякскому заголовку кириллицей или латиницей либо по русскому переводу. Поиск учитывает близкие по звучанию варианты. Источник: Т. А. Молл, Корякско-русский словарь, 1960.' : 'Search by Koryak headwords in Cyrillic or Latin script, or by English definitions. Search accounts for phonetic and spelling variants. Source: T. A. Moll, Koryak–Russian Dictionary, 1960.'}</p>
     </header>
     <form className="search-panel" role="search" onSubmit={event => event.preventDefault()}>
-      <label htmlFor="dictionary-search">Поисковый запрос</label>
+      <label htmlFor="dictionary-search">{lang === 'ru' ? 'Поисковый запрос' : 'Search query'}</label>
       <div className="search-row">
         <input ref={inputRef} id="dictionary-search" type="search" value={query}
-          onChange={event => { setQuery(event.target.value); setBrowseStart(null); setBrowseTargetId(null) }} placeholder="Введите запрос" autoComplete="off" />
-        <button className="button primary-button" type="submit">Найти</button>
+          onChange={event => { setQuery(event.target.value); setBrowseStart(null); setBrowseTargetId(null) }} placeholder={lang === 'ru' ? 'Введите запрос' : 'Enter a query'} autoComplete="off" />
+        <button className="button primary-button" type="submit">{lang === 'ru' ? 'Найти' : 'Search'}</button>
       </div>
-      <div className="keyboard" aria-label="Специальные символы">
-        <span>Спецсимволы</span>
+      <div className="keyboard" aria-label={lang === 'ru' ? 'Специальные символы' : 'Special characters'}>
+        <span>{lang === 'ru' ? 'Спецсимволы' : 'Special characters'}</span>
         {['ӄ', 'ӈ', "'"].map(letter => <button key={letter} type="button" onClick={() => addLetter(letter)}>{letter}</button>)}
       </div>
       <fieldset className="mode-switcher">
-        <legend>Режим поиска</legend>
-        {([['headword', 'По заголовку'], ['translation', 'По переводу'], ['regex', 'Регулярное выражение']] as [Mode, string][]).map(([value, label]) => <label key={value}>
+        <legend>{lang === 'ru' ? 'Режим поиска' : 'Search mode'}</legend>
+        {([['headword', lang === 'ru' ? 'По заголовку' : 'By headword'], ['translation', lang === 'ru' ? 'По переводу' : 'By definition'], ['regex', lang === 'ru' ? 'Регулярное выражение' : 'Regular expression']] as [Mode, string][]).map(([value, label]) => <label key={value}>
           <input type="radio" name="search-mode" checked={mode === value} onChange={() => { setMode(value); setBrowseStart(null); setBrowseTargetId(null) }} /><span>{label}</span>
         </label>)}
       </fieldset>
       <p className="hint">{mode === 'headword'
-        ? 'Введите заголовок кириллицей или латиницей; поиск учитывает фонетические и графические варианты.'
+        ? (lang === 'ru' ? 'Введите заголовок кириллицей или латиницей; поиск учитывает фонетические и графические варианты.' : 'Enter a headword in Cyrillic or Latin script. Phonetic and spelling variants are taken into account.')
         : mode === 'translation'
-          ? 'Поиск учитывает близость написания слов'
-          : 'Регулярное выражение ищет точное совпадение'}</p>
+          ? (lang === 'ru' ? 'Поиск учитывает близость написания слов' : 'Search matches words with similar spelling')
+          : (lang === 'ru' ? 'Регулярное выражение ищет точное совпадение' : 'Regular expressions search for exact matches')}</p>
     </form>
     <div className="results-heading" aria-live="polite">
-      <p>{loadError || search.error || (!articles.length ? 'Загружаем словарь…' : query
-        ? search.total ? `Найдено: ${search.total} · показано ${pageItems.length}` : 'Ничего не найдено'
-        : 'Введите запрос, чтобы начать поиск')}</p>
+      <p>{(loadError ? (lang === 'ru' ? 'Не удалось загрузить словарные данные.' : 'Could not load dictionary data.') : search.error) || (!articles.length ? (lang === 'ru' ? 'Загружаем словарь…' : 'Loading dictionary…') : query
+        ? search.total ? (lang === 'ru' ? `Найдено: ${search.total} · показано ${pageItems.length}` : `Found: ${search.total} · showing ${pageItems.length}`) : (lang === 'ru' ? 'Ничего не найдено' : 'No results found')
+        : (lang === 'ru' ? 'Введите запрос, чтобы начать поиск' : 'Enter a query to search'))}</p>
     </div>
     </>}
-    {browsing && <button className="icon-button dictionary-back-button" type="button" onClick={() => { setBrowseStart(null); setBrowseTargetId(null); setBrowseSelectedId(null) }} aria-label="Назад к поиску" title="Назад к поиску">
+    {browsing && <button className="icon-button dictionary-back-button" type="button" onClick={() => { setBrowseStart(null); setBrowseTargetId(null); setBrowseSelectedId(null) }} aria-label={lang === 'ru' ? 'Назад к поиску' : 'Back to search'} title={lang === 'ru' ? 'Назад к поиску' : 'Back to search'}>
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7" /></svg>
-      <span>назад</span>
+      <span>{lang === 'ru' ? 'назад' : 'back'}</span>
     </button>}
     <div className="dictionary-results">
       {pageItems.map(article => <article className={`dictionary-entry${browsing && browseSelectedId === article.id ? ' is-selected' : ''}`} id={`dictionary-entry-${article.id}`} key={article.id}>
@@ -442,19 +448,19 @@ function DictionaryPage() {
           <h2>{browsing
             ? replaceApostropheVariants(article.headword)
             : <button className="headword-link" type="button" onClick={() => openAround(article)}>{replaceApostropheVariants(article.headword)}</button>}</h2>
-          <p className="headword-transliteration" lang="und" aria-label={`Латинская транслитерация: ${transliterateHeadword(article.headword)}`}>
+          <p className="headword-transliteration" lang="und" aria-label={`${lang === 'ru' ? 'Латинская транслитерация' : 'Latin transliteration'}: ${transliterateHeadword(article.headword)}`}>
             {transliterateHeadword(article.headword)}
           </p>
         </div>
-        <p>{renderDefinition(article.definition ?? '')}</p>
+        <p>{lang === 'en' && !englishTranslations[String(article.id)] ? 'English translation is not available yet.' : renderDefinition(lang === 'en' ? englishTranslations[String(article.id)] : (article.definition ?? ''))}</p>
       </article>)}
     </div>
-    {pageCount > 1 && <nav className="pagination" aria-label="Страницы словаря">
-      <button className="icon-button page-arrow" type="button" onClick={() => changePage(-1)} disabled={currentPage === 0} aria-label="Предыдущая страница">
+    {pageCount > 1 && <nav className="pagination" aria-label={lang === 'ru' ? 'Страницы словаря' : 'Dictionary pages'}>
+      <button className="icon-button page-arrow" type="button" onClick={() => changePage(-1)} disabled={currentPage === 0} aria-label={lang === 'ru' ? 'Предыдущая страница' : 'Previous page'}>
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7" /></svg>
       </button>
       <span>{currentPage + 1} / {pageCount}</span>
-      <button className="icon-button page-arrow" type="button" onClick={() => changePage(1)} disabled={currentPage >= pageCount - 1} aria-label="Следующая страница">
+      <button className="icon-button page-arrow" type="button" onClick={() => changePage(1)} disabled={currentPage >= pageCount - 1} aria-label={lang === 'ru' ? 'Следующая страница' : 'Next page'}>
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7" /></svg>
       </button>
     </nav>}
@@ -463,7 +469,7 @@ function DictionaryPage() {
 
 
 
-function TransliteratorPage() {
+function TransliteratorPage({ lang }: { lang: Language }) {
   const [cyrillic, setCyrillic] = useState('')
   const [latin, setLatin] = useState('')
   const [copyStatus, setCopyStatus] = useState('')
@@ -495,80 +501,80 @@ function TransliteratorPage() {
 
   return <section className="tool-page transliterator-page">
     <header className="page-heading">
-      <h1>Транслитератор</h1>
-      <p>Преобразование корякского текста между кириллической орфографией и рабочей латиницей. Введите или вставьте текст в любое из двух полей — второе обновится автоматически.</p>
+      <h1>{lang === 'ru' ? 'Транслитератор' : 'Transliterator'}</h1>
+      <p>{lang === 'ru' ? 'Преобразование корякского текста между кириллической орфографией и рабочей латиницей. Введите или вставьте текст в любое из двух полей — второе обновится автоматически.' : 'Convert Koryak text between Cyrillic orthography and working Latin. Type or paste text into either field; the other field updates automatically.'}</p>
     </header>
 
     <div className="transliterator-controls">
       <div>
-        <p className="transliterator-kicker">Двустороннее преобразование</p>
-        <p>Можно редактировать оба поля: направление определяется по тому, в каком поле вы вводите текст.</p>
+        <p className="transliterator-kicker">{lang === 'ru' ? 'Двустороннее преобразование' : 'Bidirectional conversion'}</p>
+        <p>{lang === 'ru' ? 'Можно редактировать оба поля: направление определяется по тому, в каком поле вы вводите текст.' : 'Both fields are editable. The conversion direction is determined by the field you type in.'}</p>
       </div>
-      <button className="button clear-button" type="button" onClick={clearFields} disabled={!cyrillic && !latin}>Очистить поля</button>
+      <button className="button clear-button" type="button" onClick={clearFields} disabled={!cyrillic && !latin}>{lang === 'ru' ? 'Очистить поля' : 'Clear fields'}</button>
     </div>
 
     <div className="transliterator-grid">
       <section className="text-panel" aria-labelledby="cyrillic-panel-title">
         <div className="panel-heading">
-          <label id="cyrillic-panel-title" htmlFor="transliterator-cyrillic">Кириллица</label>
-          <button type="button" onClick={() => copyText(cyrillic, 'Кириллица')} disabled={!cyrillic}>Копировать</button>
+          <label id="cyrillic-panel-title" htmlFor="transliterator-cyrillic">{lang === 'ru' ? 'Кириллица' : 'Cyrillic'}</label>
+          <button type="button" onClick={() => copyText(cyrillic, lang === 'ru' ? 'Кириллица' : 'Cyrillic')} disabled={!cyrillic}>{lang === 'ru' ? 'Копировать' : 'Copy'}</button>
         </div>
-        <textarea id="transliterator-cyrillic" value={cyrillic} onChange={event => updateCyrillic(event.target.value)} placeholder="Введите или вставьте корякский текст кириллицей…" spellCheck={false} />
-        <span className="character-count">{cyrillic.length} знаков</span>
+        <textarea id="transliterator-cyrillic" value={cyrillic} onChange={event => updateCyrillic(event.target.value)} placeholder={lang === 'ru' ? 'Введите или вставьте корякский текст кириллицей…' : 'Type or paste Koryak text in Cyrillic…'} spellCheck={false} />
+        <span className="character-count">{cyrillic.length} {lang === 'ru' ? 'знаков' : 'characters'}</span>
       </section>
       <section className="text-panel output-panel" aria-labelledby="latin-panel-title">
         <div className="panel-heading">
-          <label id="latin-panel-title" htmlFor="transliterator-latin">Рабочая латиница</label>
-          <button type="button" onClick={() => copyText(latin, 'Латиница')} disabled={!latin}>Копировать</button>
+          <label id="latin-panel-title" htmlFor="transliterator-latin">{lang === 'ru' ? 'Рабочая латиница' : 'Working Latin'}</label>
+          <button type="button" onClick={() => copyText(latin, lang === 'ru' ? 'Латиница' : 'Latin')} disabled={!latin}>{lang === 'ru' ? 'Копировать' : 'Copy'}</button>
         </div>
-        <textarea id="transliterator-latin" value={latin} onChange={event => updateLatin(event.target.value)} placeholder="Введите или вставьте корякский текст рабочей латиницей…" spellCheck={false} />
-        <span className="character-count">{latin.length} знаков</span>
+        <textarea id="transliterator-latin" value={latin} onChange={event => updateLatin(event.target.value)} placeholder={lang === 'ru' ? 'Введите или вставьте корякский текст рабочей латиницей…' : 'Type or paste Koryak text in working Latin…'} spellCheck={false} />
+        <span className="character-count">{latin.length} {lang === 'ru' ? 'знаков' : 'characters'}</span>
       </section>
     </div>
-    <p className="transliterator-status" role="status" aria-live="polite">{copyStatus || 'Преобразование выполняется автоматически при вводе.'}</p>
+    <p className="transliterator-status" role="status" aria-live="polite">{copyStatus || (lang === 'ru' ? 'Преобразование выполняется автоматически при вводе.' : 'Conversion happens automatically as you type.')}</p>
 
     <section className="alphabet-section" aria-labelledby="alphabet-title">
       <header className="alphabet-heading">
         <div>
-          <h2 id="alphabet-title">О графике</h2>
+          <h2 id="alphabet-title">{lang === 'ru' ? 'О графике' : 'Writing systems'}</h2>
         </div>
       </header>
 
       <div className="inventory-section">
-        <h3>Согласные</h3>
+        <h3>{lang === 'ru' ? 'Согласные' : 'Consonants'}</h3>
         <div className="inventory-table-wrap">
           <table className="inventory-table consonant-inventory-table">
             <thead><tr>
-              <th scope="col">Способ образования</th><th scope="col">Лабиальные</th><th scope="col">Дентальные</th>
-              <th scope="col">Альвеолярные</th><th scope="col">Палатальные</th><th scope="col">Велярные</th>
-              <th scope="col">Увулярные</th><th scope="col">Фарингальные</th>
+              <th scope="col">{lang === 'ru' ? 'Способ образования' : 'Manner'}</th><th scope="col">{lang === 'ru' ? 'Лабиальные' : 'Labial'}</th><th scope="col">{lang === 'ru' ? 'Дентальные' : 'Dental'}</th>
+              <th scope="col">{lang === 'ru' ? 'Альвеолярные' : 'Alveolar'}</th><th scope="col">{lang === 'ru' ? 'Палатальные' : 'Palatal'}</th><th scope="col">{lang === 'ru' ? 'Велярные' : 'Velar'}</th>
+              <th scope="col">{lang === 'ru' ? 'Увулярные' : 'Uvular'}</th><th scope="col">{lang === 'ru' ? 'Фарингальные' : 'Pharyngeal'}</th>
             </tr></thead>
             <tbody>
-              <tr><th scope="row">Взрывные</th>
+              <tr><th scope="row">{lang === 'ru' ? 'Взрывные' : 'Stops'}</th>
                 <td><span className="inventory-cyrillic">п</span><span className="inventory-latin">p</span></td><td></td>
                 <td><span className="inventory-cyrillic">т</span><span className="inventory-latin">t</span></td>
                 <td><span className="inventory-cyrillic">т</span><span className="inventory-latin">tʲ</span></td>
                 <td><span className="inventory-cyrillic">к</span><span className="inventory-latin">k</span></td>
                 <td><span className="inventory-cyrillic">ӄ</span><span className="inventory-latin">q</span></td><td><span className="inventory-latin">ʔ¹</span></td>
               </tr>
-              <tr><th scope="row">Аффрикаты</th><td></td>
+              <tr><th scope="row">{lang === 'ru' ? 'Аффрикаты' : 'Affricates'}</th><td></td>
                 <td><span className="inventory-cyrillic">ц</span><span className="inventory-variant">ts</span></td>
                 <td colSpan={2}><span className="inventory-cyrillic">ч</span><span className="inventory-latin">tɕ</span></td><td></td><td></td><td></td>
               </tr>
-              <tr><th scope="row">Носовые</th><td><span className="inventory-cyrillic">м</span><span className="inventory-latin">m</span></td>
+              <tr><th scope="row">{lang === 'ru' ? 'Носовые' : 'Nasals'}</th><td><span className="inventory-cyrillic">м</span><span className="inventory-latin">m</span></td>
                 <td></td><td><span className="inventory-cyrillic">н</span><span className="inventory-latin">n</span></td>
                 <td><span className="inventory-cyrillic">нь²</span><span className="inventory-latin">ɲ</span></td>
                 <td><span className="inventory-cyrillic">ӈ</span><span className="inventory-latin">ŋ</span></td><td></td><td></td>
               </tr>
-              <tr><th scope="row">Вибранты</th><td></td><td></td>
+              <tr><th scope="row">{lang === 'ru' ? 'Вибранты' : 'Trills'}</th><td></td><td></td>
                 <td><span className="inventory-cyrillic">р</span><span className="inventory-variant">r</span></td><td></td><td></td><td></td><td></td>
               </tr>
-              <tr><th scope="row">Фрикативные</th>
+              <tr><th scope="row">{lang === 'ru' ? 'Фрикативные' : 'Fricatives'}</th>
                 <td colSpan={2}><span className="inventory-cyrillic">в</span><span className="inventory-latin">v</span></td>
                 <td><span className="inventory-cyrillic">с</span><span className="inventory-variant">s</span></td>
                 <td></td><td></td><td></td><td></td>
               </tr>
-              <tr><th scope="row">Аппроксиманты</th>
+              <tr><th scope="row">{lang === 'ru' ? 'Аппроксиманты' : 'Approximants'}</th>
                 <td><span className="inventory-variant">β</span><span className="inventory-cyrillic">в’</span><span className="inventory-latin">w</span></td>
                 <td></td><td><span className="inventory-cyrillic">л</span><span className="inventory-latin">l</span></td>
                 <td className="inventory-stacked-cell">
@@ -584,23 +590,23 @@ function TransliteratorPage() {
       </div>
 
       <div className="graphic-notes consonant-notes">
-        <h3>Примечания к таблице</h3>
+        <h3>{lang === 'ru' ? 'Примечания к таблице' : 'Notes'}</h3>
         <ol>
-          <li>Гортанный смычный не включается А. Н. Жуковой в состав согласных фонем.</li>
-          <li>Палатальные согласные также могут обозначаться йотированным гласным, следующим за согласным.</li>
-          <li>Звук <span className="inventory-latin">j</span> в интервокальном положении также обозначается йотированным гласным (вторым).</li>
+          <li>{lang === 'ru' ? 'Гортанный смычный не включается А. Н. Жуковой в состав согласных фонем.' : 'The glottal stop is not included in A. N. Zhukova’s inventory of consonant phonemes.'}</li>
+          <li>{lang === 'ru' ? 'Палатальные согласные также могут обозначаться йотированным гласным, следующим за согласным.' : 'Palatal consonants can also be represented by an iotated vowel following the consonant.'}</li>
+          <li>{lang === 'ru' ? <>Звук <span className="inventory-latin">j</span> в интервокальном положении также обозначается йотированным гласным (вторым).</> : <>The sound <span className="inventory-latin">j</span> in intervocalic position is also represented by the second iotated vowel.</>}</li>
         </ol>
       </div>
 
       <div className="inventory-section">
-        <h3>Гласные</h3>
+        <h3>{lang === 'ru' ? 'Гласные' : 'Vowels'}</h3>
         <div className="inventory-table-wrap">
           <table className="inventory-table vowel-inventory-table">
-            <thead><tr><th scope="col">Подъём</th><th scope="col">Передний ряд</th><th scope="col">Средний ряд</th><th scope="col">Задний ряд</th></tr></thead>
+            <thead><tr><th scope="col">{lang === 'ru' ? 'Подъём' : 'Height'}</th><th scope="col">{lang === 'ru' ? 'Передний ряд' : 'Front'}</th><th scope="col">{lang === 'ru' ? 'Средний ряд' : 'Central'}</th><th scope="col">{lang === 'ru' ? 'Задний ряд' : 'Back'}</th></tr></thead>
             <tbody>
-              <tr><th scope="row">Верхний</th><td><span className="inventory-cyrillic">и</span><span className="inventory-latin">i</span></td><td></td><td><span className="inventory-cyrillic">у</span><span className="inventory-latin">u</span></td></tr>
-              <tr><th scope="row">Средний</th><td><span className="inventory-cyrillic">э</span><span className="inventory-latin">e</span></td><td><span className="inventory-cyrillic">ы</span><span className="inventory-latin">ə</span></td><td><span className="inventory-cyrillic">о</span><span className="inventory-latin">o</span></td></tr>
-              <tr><th scope="row">Нижний</th><td></td><td><span className="inventory-cyrillic">а</span><span className="inventory-latin">a</span></td><td></td></tr>
+              <tr><th scope="row">{lang === 'ru' ? 'Верхний' : 'Close'}</th><td><span className="inventory-cyrillic">и</span><span className="inventory-latin">i</span></td><td></td><td><span className="inventory-cyrillic">у</span><span className="inventory-latin">u</span></td></tr>
+              <tr><th scope="row">{lang === 'ru' ? 'Средний' : 'Mid'}</th><td><span className="inventory-cyrillic">э</span><span className="inventory-latin">e</span></td><td><span className="inventory-cyrillic">ы</span><span className="inventory-latin">ə</span></td><td><span className="inventory-cyrillic">о</span><span className="inventory-latin">o</span></td></tr>
+              <tr><th scope="row">{lang === 'ru' ? 'Нижний' : 'Open'}</th><td></td><td><span className="inventory-cyrillic">а</span><span className="inventory-latin">a</span></td><td></td></tr>
             </tbody>
           </table>
         </div>
@@ -619,6 +625,11 @@ export default function App() {
   const [route, setRoute] = useState<Route>(getRoute)
   const [menuOpen, setMenuOpen] = useState(false)
   const [collapsed, setCollapsed] = useState(false)
+  const [lang, setLang] = useState<Language>(() => window.localStorage.getItem('koryaklang-language') === 'en' ? 'en' : 'ru')
+
+  useEffect(() => { window.localStorage.setItem('koryaklang-language', lang); document.documentElement.lang = lang }, [lang])
+
+  const localizedRoutes = routes.map(item => ({ ...item, label: lang === 'ru' ? item.label : ({ home: 'home', dictionary: 'dictionary', transliterator: 'transliterator', corpus: 'corpus' } as Record<Route, string>)[item.id] }))
 
   useEffect(() => {
     const onHashChange = () => { setRoute(getRoute()); setMenuOpen(false); window.scrollTo(0, 0) }
@@ -626,28 +637,29 @@ export default function App() {
     return () => window.removeEventListener('hashchange', onHashChange)
   }, [])
 
-  useEffect(() => { document.title = `KoryakLang | ${routes.find(item => item.id === route)?.label}` }, [route])
+  useEffect(() => { document.title = `KoryakLang | ${localizedRoutes.find(item => item.id === route)?.label}` }, [route, lang])
 
   return <div className={`app-shell ${menuOpen ? 'menu-open' : ''} ${collapsed ? 'sidebar-collapsed' : ''}`}>
-    <button className="scrim" type="button" aria-label="Закрыть меню" onClick={() => setMenuOpen(false)} />
-    <aside className="sidebar" aria-label="Основная навигация">
+    <button className="scrim" type="button" aria-label={lang === 'ru' ? 'Закрыть меню' : 'Close menu'} onClick={() => setMenuOpen(false)} />
+    <aside className="sidebar" aria-label={lang === 'ru' ? 'Основная навигация' : 'Main navigation'}>
       <div className="sidebar-top">
         <a className="brand" href="#home"><img src={`${import.meta.env.BASE_URL}assets/koryaklang-logo.png`} alt="" /><span>KoryakLang</span></a>
-        <button className="icon-button collapse-button" type="button" aria-label="Свернуть меню" onClick={() => setCollapsed(true)}>
+        <button className="language-switch" type="button" onClick={() => setLang(value => value === 'ru' ? 'en' : 'ru')} aria-label={lang === 'ru' ? 'Switch to English' : 'Переключить на русский'}>{lang === 'ru' ? 'EN' : 'RU'}</button>
+        <button className="icon-button collapse-button" type="button" aria-label={lang === 'ru' ? 'Свернуть меню' : 'Collapse menu'} onClick={() => setCollapsed(true)}>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7" /></svg>
         </button>
-        <button className="icon-button mobile-close" type="button" aria-label="Закрыть меню" onClick={() => setMenuOpen(false)}>
+        <button className="icon-button mobile-close" type="button" aria-label={lang === 'ru' ? 'Закрыть меню' : 'Close menu'} onClick={() => setMenuOpen(false)}>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" /></svg>
         </button>
       </div>
       <nav className="nav-list">
-        {routes.map(item => <a key={item.id} href={`#${item.id}`} className={route === item.id ? 'active' : ''} aria-current={route === item.id ? 'page' : undefined}>{item.label}</a>)}
+        {localizedRoutes.map(item => <a key={item.id} href={`#${item.id}`} className={route === item.id ? 'active' : ''} aria-current={route === item.id ? 'page' : undefined}>{item.label}</a>)}
       </nav>
       <div className="sidebar-footer"><p>Иван Дергаев</p><a href="mailto:iadergaev@gmail.com">iadergaev@gmail.com</a></div>
     </aside>
     <div className="page">
       <header className="mobile-header">
-        <button className="icon-button" type="button" aria-label="Открыть меню" onClick={() => {
+        <button className="icon-button" type="button" aria-label={lang === 'ru' ? 'Открыть меню' : 'Open menu'} onClick={() => {
           if (window.matchMedia('(max-width: 760px)').matches) {
             setCollapsed(false)
             setMenuOpen(true)
@@ -658,8 +670,9 @@ export default function App() {
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
         </button>
         <a className="brand" href="#home"><img src={`${import.meta.env.BASE_URL}assets/koryaklang-logo.png`} alt="" /><span>KoryakLang</span></a>
+        <button className="language-switch mobile-language-switch" type="button" onClick={() => setLang(value => value === 'ru' ? 'en' : 'ru')}>{lang === 'ru' ? 'EN' : 'RU'}</button>
       </header>
-      <main>{route === 'home' ? <HomePage /> : route === 'dictionary' ? <DictionaryPage /> : route === 'transliterator' ? <TransliteratorPage /> : <EmptyPage />}</main>
+      <main>{route === 'home' ? <HomePage lang={lang} /> : route === 'dictionary' ? <DictionaryPage lang={lang} /> : route === 'transliterator' ? <TransliteratorPage lang={lang} /> : <EmptyPage lang={lang} />}</main>
     </div>
   </div>
 }
