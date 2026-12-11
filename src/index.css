@@ -320,6 +320,13 @@ main {
 .hint { margin: 16px 0 0; color: var(--muted); font-size: 13px; }
 .results-heading { min-height: 62px; padding: 20px 0 12px; color: var(--muted); font-size: 13px; }
 .results-heading p { margin: 0; }
+.translation-notice {
+  margin-top: 8px !important;
+  color: #777;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
 .dictionary-results { border-top: 2px solid var(--red); }
 .dictionary-entry {
   display: grid;
