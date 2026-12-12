@@ -104,7 +104,7 @@ function tokenizeCyrillic(value: string): CyrillicToken[] {
 }
 
 function palatalizeConsonant(token: CyrillicToken) {
-  if (token.alreadyPalatal) return token.latin ?? ''
+  if (token.alreadyPalatal || token.lower === 'ч') return token.latin ?? ''
   if (token.lower === 'н') return 'ɲ'
   if (token.lower === 'л') return 'ʎ'
   if (token.lower === 'т') return 'tʲ'
