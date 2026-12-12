@@ -1238,3 +1238,27 @@ html {
 /* The м — m pair uses the regular Cyrillic and Latin colors. */
 .inventory-neutral-pair.inventory-normal-pair .inventory-cyrillic { color: var(--ink) !important; }
 .inventory-neutral-pair.inventory-normal-pair .inventory-variant { color: var(--blue-dark) !important; }
+
+
+/* Matrix-style sound charts: soft beige category bands, no grid lines,
+   and a hover effect applied only to the cell under the pointer. */
+.inventory-table-wrap { border-top: 0; }
+.inventory-table {
+  border-collapse: separate;
+  border-spacing: 0;
+  background: var(--paper);
+}
+.inventory-table th,
+.inventory-table td {
+  border: 0 !important;
+  background: var(--paper);
+  transition: background-color 140ms ease;
+}
+.inventory-table thead th,
+.inventory-table tbody th {
+  background: #efede6;
+}
+.inventory-table .inventory-corner { background: #e9e6de; }
+.inventory-table tbody tr:hover { background: transparent; }
+.inventory-table td:hover,
+.inventory-table th:hover { background: #e3dfd5; }
