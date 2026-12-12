@@ -539,7 +539,7 @@ function TransliteratorPage() {
         <div className="inventory-table-wrap">
           <table className="inventory-table consonant-inventory-table">
             <thead><tr>
-              <th scope="col">{'Способ образования'}</th><th scope="col">{'Лабиальные'}</th><th scope="col">{'Дентальные'}</th>
+              <th className="inventory-corner" scope="col"><span>Способ</span><span className="axis-divider">/</span><span>Место</span></th><th scope="col">{'Лабиальные'}</th><th scope="col">{'Дентальные'}</th>
               <th scope="col">{'Альвеолярные'}</th><th scope="col">{'Палатальные'}</th><th scope="col">{'Велярные'}</th>
               <th scope="col">{'Увулярные'}</th><th scope="col">{'Фарингальные'}</th>
             </tr></thead>
@@ -555,7 +555,7 @@ function TransliteratorPage() {
                 <td><span className="inventory-neutral-pair"><span className="inventory-cyrillic">ц</span><span className="inventory-variant">ts</span></span></td>
                 <td colSpan={2}><span className="inventory-cyrillic">ч</span><span className="inventory-latin">tɕ</span></td><td></td><td></td><td></td>
               </tr>
-              <tr><th scope="row">{'Носовые'}</th><td><span className="inventory-neutral-pair"><span className="inventory-cyrillic">м</span><span className="inventory-variant">m</span></span></td>
+              <tr><th scope="row">{'Носовые'}</th><td><span className="inventory-neutral-pair inventory-normal-pair"><span className="inventory-cyrillic">м</span><span className="inventory-variant">m</span></span></td>
                 <td></td><td><span className="inventory-cyrillic">н</span><span className="inventory-latin">n</span></td>
                 <td><span className="inventory-cyrillic">нь²</span><span className="inventory-latin">ɲ</span></td>
                 <td><span className="inventory-cyrillic">ӈ</span><span className="inventory-latin">ŋ</span></td><td></td><td></td>
@@ -596,7 +596,7 @@ function TransliteratorPage() {
         <h3>{'Гласные'}</h3>
         <div className="inventory-table-wrap">
           <table className="inventory-table vowel-inventory-table">
-            <thead><tr><th scope="col">{'Подъём'}</th><th scope="col">{'Передний ряд'}</th><th scope="col">{'Средний ряд'}</th><th scope="col">{'Задний ряд'}</th></tr></thead>
+            <thead><tr><th className="inventory-corner" scope="col"><span>Подъём</span><span className="axis-divider">/</span><span>Ряд</span></th><th scope="col">{'Передний ряд'}</th><th scope="col">{'Средний ряд'}</th><th scope="col">{'Задний ряд'}</th></tr></thead>
             <tbody>
               <tr><th scope="row">{'Верхний'}</th><td><span className="inventory-cyrillic">и</span><span className="inventory-latin">i</span></td><td></td><td><span className="inventory-cyrillic">у</span><span className="inventory-latin">u</span></td></tr>
               <tr><th scope="row">{'Средний'}</th><td><span className="inventory-cyrillic">э</span><span className="inventory-latin">e</span></td><td><span className="inventory-cyrillic">ы</span><span className="inventory-latin">ə</span></td><td><span className="inventory-cyrillic">о</span><span className="inventory-latin">o</span></td></tr>
